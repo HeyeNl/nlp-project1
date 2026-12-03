@@ -8,6 +8,18 @@ import random
 from transformers import AutoTokenizer, AutoModelForCausalLM, set_seed
 from peft import PeftModel
 from tqdm import tqdm
+import re
+
+MODEL_MAP = {
+            "qwen-0.5b-instruct": "Qwen/Qwen2.5-0.5B-Instruct",
+            "qwen-0.5b-instruct-ft-lora": "Qwen/Qwen2.5-0.5B-Instruct",
+            "qwen-1.5b-instruct": "Qwen/Qwen2.5-1.5B-Instruct",
+            "qwen-1.5b-instruct-ft-lora": "Qwen/Qwen2.5-1.5B-Instruct",
+            "llama-1b-instruct": "meta-llama/Llama-3.2-1B-Instruct",
+            "llama-1b-instruct-ft-lora": "meta-llama/Llama-3.2-1B-Instruct",
+            "llama-3b-instruct": "meta-llama/Llama-3.2-3B-Instruct",
+            "llama-3b-instruct-ft-lora": "meta-llama/Llama-3.2-3B-Instruct",
+        }
 
 class Generation:
     def __init__(self, model_name: str, device: str, 
@@ -25,15 +37,7 @@ class Generation:
         kwargs = {}
         if use_bf16 and torch.cuda.is_available():
             kwargs["torch_dtype"] = torch.bfloat16
-        
-        if model_name == "llama-3b-instruct":
-            mid = "meta-llama/Llama-3.2-3B-Instruct"
-        elif model_name == "qwen-0.5b-instruct":
-            mid = "Qwen/Qwen2.5-0.5B-Instruct"
-        elif model_name == "qwen-0.5b-instruct-ft-lora":
-            mid = "Qwen/Qwen2.5-0.5B-Instruct"
-        else:
-            raise ValueError(f"Model {model_name} not found")
+        mid = MODEL_MAP[model_name]
 
         if "ft-lora" in model_name:
             adapter_path = self.adapter_path
@@ -138,19 +142,22 @@ class Generation:
         seed: int = 42,
         temperature: float = 1.0,
         top_p: float = 1.0,
+        top_k: int = None,
     ):
         torch.manual_seed(seed)
         set_seed(seed)
+
+        sample_kw = {"do_sample": True, "temperature": temperature, "top_p": top_p}
+        if top_k is not None:
+            sample_kw["top_k"] = top_k
 
         input_ids, attention_mask = self._batch_inputs(questions, instruction)
         with torch.inference_mode():
             outputs = self.model.generate(
                 input_ids,
                 attention_mask=attention_mask,
-                do_sample=True,
-                temperature=temperature,
-                top_p=top_p,
                 num_return_sequences=num_return_sequences,
+                **sample_kw,
                 **self._gen_kw(),
             )
 
@@ -169,17 +176,34 @@ class Generation:
         return generated_tokens, grouped
 
 def parse_generated_string(generated_string: str) -> int:
-    if "A" in generated_string:
-        return 0
-    elif "B" in generated_string:
-        return 1
-    elif "C" in generated_string:
-        return 2
-    elif "D" in generated_string:
-        return 3
-    else:
-        return -1
+    text = generated_string.strip()
+    match = re.match(r"^\(?([A-D])(?:\)|\.|:|\s*$)", text)
+    if not match:
+        match = re.search(r"(?:Answer|Category|Option)\s*:\s*\(?([A-D])\b", text)
+    if not match:
+        match = re.search(r"\(([A-D])\)", text)
+    if not match:
+        match = re.search(r"\b([B-D])\b", text)
+    if match:
+        return {"A": 0, "B": 1, "C": 2, "D": 3}[match.group(1)]
+    return -1
 
+def parse_label_string(generated_string: str) -> int:
+    text = generated_string.strip().lower()
+    first_line = re.sub(r"^(?:answer|category)\s*:\s*", "", text.splitlines()[0]).strip() if text else ""
+    label_patterns = [
+        (3, r"\b(?:science\s*/\s*technology|science|technology|sci/tech)\b"),
+        (0, r"\bworld\b"),
+        (1, r"\bsports?\b"),
+        (2, r"\bbusiness\b"),
+    ]
+    for label_id, pat in label_patterns:
+        if re.match(pat, first_line):
+            return label_id
+    for label_id, pat in label_patterns:
+        if re.search(pat, text):
+            return label_id
+    return -1
 
 if __name__ == "__main__":
     # Parse arguments
@@ -187,13 +211,21 @@ if __name__ == "__main__":
     args.add_argument("--fold", type=int, default=None)
     args.add_argument("--instruction_type", type=str, default="0-shot", choices=["0-shot", "few-shot"])
     args.add_argument("--device", type=str, default="cuda")
-    args.add_argument("--model_name", type=str, default="qwen-0.5b-instruct", choices=["qwen-0.5b-instruct", "llama-3b-instruct", "qwen-0.5b-instruct-ft-lora"])
+    args.add_argument("--model_name", type=str, default="qwen-0.5b-instruct", choices=list(MODEL_MAP.keys()))
     args.add_argument("--input_path", type=str, default="/home/eilia/nlp1/part3/data/cross_validation_sets.pkl")
     args.add_argument("--output_path", type=str, default="/home/eilia/nlp1/part3/predictions")
     args.add_argument("--seed", type=int, default=0)
     args.add_argument("--adapter_path", type=str, default=None)
     args.add_argument("--num_examples_per_class", type=int, default=1)
     args.add_argument("--batch_size", type=int, default=16)
+    args.add_argument("--temperature", type=float, default=1.0)
+    args.add_argument("--topp", type=float, default=1.0)
+    args.add_argument("--do_sample", action="store_true")
+    args.add_argument("--topk", type=int, default=None)
+    args.add_argument("--max_new_tokens", type=int, default=300)
+    args.add_argument("--framing", type=str, default="mc", choices=["mc", "label"])
+    args.add_argument("--instruction_variant", type=str, default="standard", choices=["standard", "minimal"])
+    args.add_argument("--example_order", type=str, default="grouped", choices=["grouped", "reversed", "interleaved", "shuffled"])
     args = args.parse_args()
 
     random.seed(args.seed)
@@ -204,30 +236,67 @@ if __name__ == "__main__":
     
     original_model_name = args.model_name.split("-ft")[0]
 
-    instruction = """You are a bot that predicts the category of a news article. 
-            The options are: (A) World, (B) Sports, (C) Business, (D) Science/Technology. 
-            Just respond with the letter of the category (A/B/C/D)."""
-    if args.instruction_type == "few-shot":
-        # We use 1 sampled instance from each class from the training set to create the few-shot examples
+    PROMPTS = {
+        ("mc", "standard"): (
+            "You are a bot that predicts the category of a news article.\n"
+            "The options are: (A) World, (B) Sports, (C) Business, (D) Science/Technology.\n"
+            "Just respond with the letter of the category (A/B/C/D)."
+        ),
+        ("mc", "minimal"): (
+            "Classify the news article: (A) World, (B) Sports, (C) Business, (D) Science/Technology. "
+            "Reply with A, B, C, or D."
+        ),
+        ("label", "standard"): (
+            "You are a bot that predicts the category of a news article.\n"
+            "The categories are: World, Sports, Business, Science/Technology.\n"
+            "Just respond with the category name."
+        ),
+        ("label", "minimal"): (
+            "Classify the news article as World, Sports, Business, or Science/Technology. "
+            "Reply with only the category name."
+        ),
+    }
+
+    instruction = PROMPTS[(args.framing, args.instruction_variant)]
+
+    if args.framing == "mc":
+        label_map = {0: "A", 1: "B", 2: "C", 3: "D"}
+    else:
+        label_map = {0: "World", 1: "Sports", 2: "Business", 3: "Science/Technology"}
+    if args.instruction_type == "few-shot" and "paraphrases" not in args.input_path:
         examples_folds = {}
         for fold, data in sets[0].items():
-            #We randomly choose examples from each class from the training set to create the few-shot examples
-            examples_text = "Here are some examples of inputs and outputs:\n"
+            examples_text = "\n\nHere are some examples of inputs and outputs:\n"
             examples = data["training"]
-            
-            #Sample 1 example from each class
+
             gold_labels = [x[1] for x in examples]
-            unique_labels = list(set(gold_labels))
-            # Match instruction / user turn / fine-tuning: Answer: + letter A/B/C/D
-            map_label_to_letter = {0: "A", 1: "B", 2: "C", 3: "D"}
-            for l in unique_labels:
-                index_for_class = [i for i, x in enumerate(gold_labels) if x == l]   
-                chosen_index = random.sample(index_for_class, args.num_examples_per_class)
-                letter = map_label_to_letter[l]
-                examples_text += f"Input: {examples[chosen_index[0]][0]}\nAnswer: {letter}\n"
-            
+            sorted_labels = sorted(set(gold_labels))
+
+            # Sample k examples per class first (same sampled set across all orders for a given seed)
+            per_class = {}
+            for l in sorted_labels:
+                index_for_class = [i for i, x in enumerate(gold_labels) if x == l]
+                per_class[l] = random.sample(index_for_class, args.num_examples_per_class)
+
+            # Arrange (idx, label) pairs by --example_order
+            if args.example_order == "grouped":
+                ordered_pairs = [(idx, l) for l in sorted_labels for idx in per_class[l]]
+            elif args.example_order == "reversed":
+                ordered_pairs = [(idx, l) for l in reversed(sorted_labels) for idx in per_class[l]]
+            elif args.example_order == "interleaved":
+                ordered_pairs = [
+                    (per_class[l][i], l)
+                    for i in range(args.num_examples_per_class)
+                    for l in sorted_labels
+                ]
+            elif args.example_order == "shuffled":
+                ordered_pairs = [(idx, l) for l in sorted_labels for idx in per_class[l]]
+                random.Random(args.seed + 999).shuffle(ordered_pairs)
+
+            for idx, l in ordered_pairs:
+                examples_text += f"Input: {examples[idx][0]}\nAnswer: {label_map[l]}\n"
+
             examples_folds[fold] = instruction + examples_text
-            print(examples_folds)
     elif args.instruction_type != "0-shot":
         raise ValueError(f"Instruction type {args.instruction_type} not found")
 
@@ -244,8 +313,20 @@ if __name__ == "__main__":
             sentences = [s for s, _ in batch]
             labels = [l for _, l in batch]
 
-            _, generated_strings = gen.generate_greedy_batch(sentences, instruction)
+            if args.do_sample:
+                _, generated_strings = gen.generate_samples_batch(
+                    sentences,
+                    instruction,
+                    num_return_sequences=1,
+                    seed=seed,
+                    temperature=args.temperature,
+                    top_p=args.topp,
+                    top_k=args.topk,
+                )
+            else:
+                _, generated_strings = gen.generate_greedy_batch(sentences, instruction)
 
+            parser_fn = parse_generated_string if args.framing == "mc" else parse_label_string
             for offset, (sentence, label, generated_string) in enumerate(
                 zip(sentences, labels, generated_strings)
             ):
@@ -253,7 +334,7 @@ if __name__ == "__main__":
                 save_data_dict[fold][idx] = {
                     "sentence": sentence,
                     "generated_string": generated_string,
-                    "predicted_label": parse_generated_string(generated_string),
+                    "predicted_label": parser_fn(generated_string),
                     "label": label,
                 }
 
@@ -277,12 +358,15 @@ if __name__ == "__main__":
                     sentences,
                     instruction,
                     num_return_sequences=1,
-                    seed=(seed + try_count),
-                )
+                    seed=(seed + 100 + try_count),
+                    temperature = args.temperature,
+                    top_p = args.topp,
 
+                )
+                parser_fn = parse_generated_string if args.framing == "mc" else parse_label_string
                 for i, generated_string in zip(batch_idxs, generated_strings):
                     save_data_dict[fold][i]["generated_string"] = generated_string
-                    save_data_dict[fold][i]["predicted_label"] = parse_generated_string(
+                    save_data_dict[fold][i]["predicted_label"] = parser_fn(
                         generated_string
                     )
         
@@ -316,7 +400,10 @@ if __name__ == "__main__":
         
         # Initialize generation (use fold from input path, same as predictions key)
         gen = Generation(
-            args.model_name, device=args.device, adapter_path=resolve_adapter_path(fold)
+            args.model_name,
+            device=args.device,
+            max_new_tokens=args.max_new_tokens,
+            adapter_path=resolve_adapter_path(fold),
         )
 
         if args.instruction_type == "few-shot":
@@ -335,6 +422,7 @@ if __name__ == "__main__":
                     gen = Generation(
                         args.model_name,
                         device=args.device,
+                        max_new_tokens=args.max_new_tokens,
                         adapter_path=resolve_adapter_path(fold),
                     )
 
@@ -357,6 +445,7 @@ if __name__ == "__main__":
             gen = Generation(
                 args.model_name,
                 device=args.device,
+                max_new_tokens=args.max_new_tokens,
                 adapter_path=resolve_adapter_path(args.fold),
             )
 

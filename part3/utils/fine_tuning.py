@@ -23,13 +23,18 @@ class FineTuning:
         kwargs = {}
         if self.use_bf16 and torch.cuda.is_available():
             kwargs["torch_dtype"] = torch.bfloat16
-        
-        if self.model_name == "llama-3b-instruct":
-            mid = "meta-llama/Llama-3.2-3B-Instruct"
-        elif self.model_name == "qwen-0.5b-instruct":
-            mid = "Qwen/Qwen2.5-0.5B-Instruct"
-        else:
-            raise ValueError(f"Model {self.model_name} not found")
+
+        MODEL_MAP = {
+            "qwen-0.5b-instruct": "Qwen/Qwen2.5-0.5B-Instruct",
+            "qwen-0.5b-instruct-ft-lora": "Qwen/Qwen2.5-0.5B-Instruct",
+            "qwen-1.5b-instruct": "Qwen/Qwen2.5-1.5B-Instruct",
+            "qwen-1.5b-instruct-ft-lora": "Qwen/Qwen2.5-1.5B-Instruct",
+            "llama-1b-instruct": "meta-llama/Llama-3.2-1B-Instruct",
+            "llama-1b-instruct-ft-lora": "meta-llama/Llama-3.2-1B-Instruct",
+            "llama-3b-instruct": "meta-llama/Llama-3.2-3B-Instruct",
+            "llama-3b-instruct-ft-lora": "meta-llama/Llama-3.2-3B-Instruct",
+        }
+        mid = MODEL_MAP[self.model_name]
 
         self.tokenizer = AutoTokenizer.from_pretrained(mid)
         if self.tokenizer.pad_token is None:
@@ -109,7 +114,7 @@ class FineTuning:
 
     def train(self, training_set: list[dict], validation_set: list[dict], fold: int, output_dir: str):
         self._prepare_peft_model()
-
+        '''
         # Create the training and validation prompts
         training_set = [self._create_text_from_example(x) for x in training_set]
         validation_set = [self._create_text_from_example(x) for x in validation_set]
@@ -119,15 +124,15 @@ class FineTuning:
 
         training_dataset = Dataset.from_dict(training_set)
         validation_dataset = Dataset.from_dict(validation_set)
-
+        
         training_dataset = training_dataset.map(self._format_chat)
         validation_dataset = validation_dataset.map(self._format_chat)
 
         tokenized_training_dataset = training_dataset.map(self._tokenize, batched=True, batch_size=16, remove_columns=training_dataset.column_names)
         tokenized_validation_dataset = validation_dataset.map(self._tokenize, batched=True, batch_size=16, remove_columns=validation_dataset.column_names)
 
-        tokenized_training_dataset = tokenized_training_dataset.with_format("torch")
-        tokenized_validation_dataset = tokenized_validation_dataset.with_format("torch")
+        #tokenized_training_dataset = tokenized_training_dataset.with_format("torch")
+        #tokenized_validation_dataset = tokenized_validation_dataset.with_format("torch")
 
         # Create the data collator
         data_collator = DataCollatorForLanguageModeling(tokenizer=self.tokenizer, mlm=False)
@@ -135,6 +140,22 @@ class FineTuning:
         # Train the LoRA adapter
         trainer = SFTTrainer(model=self.model, args=self.training_args, train_dataset=tokenized_training_dataset, 
                             eval_dataset=tokenized_validation_dataset, data_collator=data_collator, processing_class=self.tokenizer)
+        trainer.train()
+        '''
+        training_set = [self._create_text_from_example(x) for x in training_set]
+        validation_set = [self._create_text_from_example(x) for x in validation_set]
+
+        training_dataset = Dataset.from_dict({"messages": training_set})
+        validation_dataset = Dataset.from_dict({"messages": validation_set})
+
+        # Let SFTTrainer handle chat formatting, tokenization, and collation
+        trainer = SFTTrainer(
+            model=self.model,
+            args=self.training_args,
+            train_dataset=training_dataset,
+            eval_dataset=validation_dataset,
+            processing_class=self.tokenizer,
+        )
 
         trainer.train()
 
