@@ -1,0 +1,161 @@
+CUDA available: True
+CUDA device: NVIDIA GeForce RTX 4060
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+
+Loading weights:   0%|          | 0/338 [00:00<?, ?it/s]
+Loading weights:   4%|▍         | 13/338 [00:00<00:02, 125.77it/s]
+Loading weights:   8%|▊         | 26/338 [00:00<00:02, 126.49it/s]
+Loading weights:  12%|█▏        | 39/338 [00:00<00:02, 105.43it/s]
+Loading weights:  16%|█▌        | 53/338 [00:00<00:02, 108.07it/s]
+Loading weights:  20%|█▉        | 66/338 [00:00<00:02, 111.63it/s]
+Loading weights:  23%|██▎       | 78/338 [00:00<00:02, 99.64it/s] 
+Loading weights:  27%|██▋       | 90/338 [00:00<00:02, 103.05it/s]
+Loading weights:  30%|███       | 102/338 [00:00<00:02, 106.78it/s]
+Loading weights: 100%|██████████| 338/338 [00:01<00:00, 323.17it/s]
+trainable params: 1,089,536 || all params: 1,544,803,840 || trainable%: 0.0705
+
+Tokenizing train dataset:   0%|          | 0/3200 [00:00<?, ? examples/s]
+Tokenizing train dataset:   9%|▉         | 295/3200 [00:00<00:00, 2928.16 examples/s]
+Tokenizing train dataset:  20%|██        | 648/3200 [00:00<00:01, 2525.11 examples/s]
+Tokenizing train dataset:  31%|███▏      | 1000/3200 [00:00<00:00, 2383.49 examples/s]
+Tokenizing train dataset:  41%|████▏     | 1321/3200 [00:00<00:00, 2641.36 examples/s]
+Tokenizing train dataset:  52%|█████▏    | 1648/3200 [00:00<00:00, 2832.45 examples/s]
+Tokenizing train dataset:  62%|██████▏   | 1973/3200 [00:00<00:00, 2959.51 examples/s]
+Tokenizing train dataset:  76%|███████▌  | 2426/3200 [00:00<00:00, 2978.72 examples/s]
+Tokenizing train dataset:  86%|████████▌ | 2743/3200 [00:00<00:00, 3030.08 examples/s]
+Tokenizing train dataset:  99%|█████████▉| 3182/3200 [00:01<00:00, 2985.55 examples/s]
+Tokenizing train dataset: 100%|██████████| 3200/3200 [00:01<00:00, 2857.36 examples/s]
+
+Building labels for train dataset:   0%|          | 0/3200 [00:00<?, ? examples/s]
+Building labels for train dataset:  67%|██████▋   | 2145/3200 [00:00<00:00, 19851.55 examples/s]
+Building labels for train dataset: 100%|██████████| 3200/3200 [00:00<00:00, 20063.85 examples/s]
+
+Truncating train dataset:   0%|          | 0/3200 [00:00<?, ? examples/s]
+Truncating train dataset:  75%|███████▍  | 2390/3200 [00:00<00:00, 23811.80 examples/s]
+Truncating train dataset: 100%|██████████| 3200/3200 [00:00<00:00, 22094.44 examples/s]
+
+Dropping fully masked examples from train dataset:   0%|          | 0/3200 [00:00<?, ? examples/s]
+Dropping fully masked examples from train dataset: 100%|██████████| 3200/3200 [00:00<00:00, 99975.96 examples/s]
+
+Tokenizing eval dataset:   0%|          | 0/400 [00:00<?, ? examples/s]
+Tokenizing eval dataset:  79%|███████▉  | 315/400 [00:00<00:00, 3116.53 examples/s]
+Tokenizing eval dataset: 100%|██████████| 400/400 [00:00<00:00, 2847.09 examples/s]
+
+Building labels for eval dataset:   0%|          | 0/400 [00:00<?, ? examples/s]
+Building labels for eval dataset: 100%|██████████| 400/400 [00:00<00:00, 16211.75 examples/s]
+
+Truncating eval dataset:   0%|          | 0/400 [00:00<?, ? examples/s]
+Truncating eval dataset: 100%|██████████| 400/400 [00:00<00:00, 20637.71 examples/s]
+
+Dropping fully masked examples from eval dataset:   0%|          | 0/400 [00:00<?, ? examples/s]
+Dropping fully masked examples from eval dataset: 100%|██████████| 400/400 [00:00<00:00, 79845.88 examples/s]
+
+  0%|          | 0/3200 [00:00<?, ?it/s]
+
+Fetching 21 files:   0%|          | 0/21 [00:00<?, ?it/s][A
+Fetching 21 files: 100%|██████████| 21/21 [00:00<00:00, 2010.33it/s]
+Traceback (most recent call last):
+  File [35m"d:\Assignments\nlp1-student\part3\utils\fine_tuning_search.py"[0m, line [35m280[0m, in [35m<module>[0m
+    [31mtraining_set_from_cross_validation_sets[0m[1;31m(folds=folds, fold=args.fold, output_dir=args.output_dir)[0m
+    [31m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m[1;31m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  File [35m"d:\Assignments\nlp1-student\part3\utils\fine_tuning_search.py"[0m, line [35m277[0m, in [35mtraining_set_from_cross_validation_sets[0m
+    [31mft.train[0m[1;31m(training_set=training_set, validation_set=validation_set, fold=fold, output_dir=output_dir)[0m
+    [31m~~~~~~~~[0m[1;31m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  File [35m"d:\Assignments\nlp1-student\part3\utils\fine_tuning_search.py"[0m, line [35m179[0m, in [35mtrain[0m
+    [31mtrainer.train[0m[1;31m()[0m
+    [31m~~~~~~~~~~~~~[0m[1;31m^^[0m
+  File [35m"d:\Assignments\nlp1-student\.venv\Lib\site-packages\transformers\trainer.py"[0m, line [35m1591[0m, in [35mtrain[0m
+    return inner_training_loop(
+        args=args,
+    ...<2 lines>...
+        ignore_keys_for_eval=ignore_keys_for_eval,
+    )
+  File [35m"d:\Assignments\nlp1-student\.venv\Lib\site-packages\transformers\trainer.py"[0m, line [35m1675[0m, in [35m_inner_training_loop[0m
+    [31mself._run_epoch[0m[1;31m([0m
+    [31m~~~~~~~~~~~~~~~[0m[1;31m^[0m
+        [1;31mmodel=model,[0m
+        [1;31m^^^^^^^^^^^^[0m
+    ...<9 lines>...
+        [1;31msteps_trained_in_current_epoch=steps_trained_in_current_epoch,[0m
+        [1;31m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+    [1;31m)[0m
+    [1;31m^[0m
+  File [35m"d:\Assignments\nlp1-student\.venv\Lib\site-packages\transformers\trainer.py"[0m, line [35m1954[0m, in [35m_run_epoch[0m
+    tr_loss_step = self.training_step(model, inputs, num_items_in_batch)
+  File [35m"d:\Assignments\nlp1-student\.venv\Lib\site-packages\trl\trainer\sft_trainer.py"[0m, line [35m1788[0m, in [35mtraining_step[0m
+    return [31msuper().training_step[0m[1;31m(*args, **kwargs)[0m
+           [31m~~~~~~~~~~~~~~~~~~~~~[0m[1;31m^^^^^^^^^^^^^^^^^[0m
+  File [35m"d:\Assignments\nlp1-student\.venv\Lib\site-packages\transformers\trainer.py"[0m, line [35m2117[0m, in [35mtraining_step[0m
+    [31mmodel.train[0m[1;31m()[0m
+    [31m~~~~~~~~~~~[0m[1;31m^^[0m
+  File [35m"d:\Assignments\nlp1-student\.venv\Lib\site-packages\torch\nn\modules\module.py"[0m, line [35m2917[0m, in [35mtrain[0m
+    [31mmodule.train[0m[1;31m(mode)[0m
+    [31m~~~~~~~~~~~~[0m[1;31m^^^^^^[0m
+  File [35m"d:\Assignments\nlp1-student\.venv\Lib\site-packages\torch\nn\modules\module.py"[0m, line [35m2917[0m, in [35mtrain[0m
+    [31mmodule.train[0m[1;31m(mode)[0m
+    [31m~~~~~~~~~~~~[0m[1;31m^^^^^^[0m
+  File [35m"d:\Assignments\nlp1-student\.venv\Lib\site-packages\transformers\modeling_utils.py"[0m, line [35m5099[0m, in [35mtrain[0m
+    [1;31mself.kernels_mode[0m = Mode.INFERENCE if not mode else Mode.TRAINING
+    [1;31m^^^^^^^^^^^^^^^^^[0m
+  File [35m"d:\Assignments\nlp1-student\.venv\Lib\site-packages\torch\nn\modules\module.py"[0m, line [35m2083[0m, in [35m__setattr__[0m
+    [31msuper().__setattr__[0m[1;31m(name, value)[0m
+    [31m~~~~~~~~~~~~~~~~~~~[0m[1;31m^^^^^^^^^^^^^[0m
+  File [35m"d:\Assignments\nlp1-student\.venv\Lib\site-packages\transformers\modeling_utils.py"[0m, line [35m4854[0m, in [35mkernels_mode[0m
+    [31mself.set_use_kernels[0m[1;31m(value is not None, mode=value)[0m
+    [31m~~~~~~~~~~~~~~~~~~~~[0m[1;31m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  File [35m"d:\Assignments\nlp1-student\.venv\Lib\site-packages\transformers\modeling_utils.py"[0m, line [35m3921[0m, in [35mset_use_kernels[0m
+    [31mkernelize[0m[1;31m(self, device_map=device_map)[0m
+    [31m~~~~~~~~~[0m[1;31m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  File [35m"d:\Assignments\nlp1-student\.venv\Lib\site-packages\transformers\utils\generic.py"[0m, line [35m341[0m, in [35mwrapper[0m
+    return fn(*args, **kwargs)
+  File [35m"d:\Assignments\nlp1-student\.venv\Lib\site-packages\transformers\integrations\hub_kernels.py"[0m, line [35m521[0m, in [35mkernelize[0m
+    [31m_kernels_kernelize[0m[1;31m(model, device=used_device, mode=used_mode, use_fallback=KernelizeFallback.ALL)[0m
+    [31m~~~~~~~~~~~~~~~~~~[0m[1;31m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  File [35m"d:\Assignments\nlp1-student\.venv\Lib\site-packages\kernels\_internals\layer\kernelize.py"[0m, line [35m291[0m, in [35mkernelize[0m
+    [31mkernelize_layer[0m[1;31m([0m
+    [31m~~~~~~~~~~~~~~~[0m[1;31m^[0m
+        [1;31mmodule,[0m
+        [1;31m^^^^^^^[0m
+    ...<3 lines>...
+        [1;31mdevice_index=device_index,[0m
+        [1;31m^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+    [1;31m)[0m
+    [1;31m^[0m
+  File [35m"d:\Assignments\nlp1-student\.venv\Lib\site-packages\kernels\_internals\layer\layer.py"[0m, line [35m690[0m, in [35mkernelize_layer[0m
+    layer = _get_layer_memoize(repo, module_class)
+  File [35m"d:\Assignments\nlp1-student\.venv\Lib\site-packages\kernels\_internals\layer\layer.py"[0m, line [35m822[0m, in [35m_get_layer_memoize[0m
+    layer = repo.load()
+  File [35m"d:\Assignments\nlp1-student\.venv\Lib\site-packages\kernels\_internals\layer\layer.py"[0m, line [35m148[0m, in [35mload[0m
+    kernel = get_kernel(
+        self._repo_id,
+    ...<4 lines>...
+        check_arch=self._check_arch,
+    )
+  File [35m"d:\Assignments\nlp1-student\.venv\Lib\site-packages\kernels\_internals\load.py"[0m, line [35m194[0m, in [35mget_kernel[0m
+    return get_kernel_with_resolver(
+        api=api,
+    ...<4 lines>...
+        metadata_validator=AllMetadataValidator(validators=validators),
+    )
+  File [35m"d:\Assignments\nlp1-student\.venv\Lib\site-packages\kernels\_internals\load.py"[0m, line [35m123[0m, in [35mget_kernel_with_resolver[0m
+    return [31mtree_only_local.load[0m[1;31m()[0m
+           [31m~~~~~~~~~~~~~~~~~~~~[0m[1;31m^^[0m
+  File [35m"d:\Assignments\nlp1-student\.venv\Lib\site-packages\kernels\_internals\deps.py"[0m, line [35m69[0m, in [35mload[0m
+    return _import_from_path(self.location.variant_path, repo_info=repo_info, deps=deps)
+  File [35m"d:\Assignments\nlp1-student\.venv\Lib\site-packages\kernels\_internals\importer.py"[0m, line [35m141[0m, in [35m_import_from_path[0m
+    module = _import_from_path_uncached(variant_path, metadata, deps, repo_info)
+  File [35m"d:\Assignments\nlp1-student\.venv\Lib\site-packages\kernels\_internals\importer.py"[0m, line [35m243[0m, in [35m_import_from_path_uncached[0m
+    [31mspec.loader.exec_module[0m[1;31m(module)[0m  # type: ignore
+    [31m~~~~~~~~~~~~~~~~~~~~~~~[0m[1;31m^^^^^^^^[0m
+  File [35m"<frozen importlib._bootstrap_external>"[0m, line [35m759[0m, in [35mexec_module[0m
+  File [35m"<frozen importlib._bootstrap>"[0m, line [35m491[0m, in [35m_call_with_frames_removed[0m
+  File [35m"C:\Users\heyez\.cache\huggingface\hub\kernels--kernels-community--liger-kernels\snapshots\2f438996e49be98739e35ed96eb6553683490ee9\build\torch-cuda\__init__.py"[0m, line [35m1[0m, in [35m<module>[0m
+    from . import layers
+  File [35m"C:\Users\heyez\.cache\huggingface\hub\kernels--kernels-community--liger-kernels\snapshots\2f438996e49be98739e35ed96eb6553683490ee9\build\torch-cuda\layers.py"[0m, line [35m8[0m, in [35m<module>[0m
+    from .fused_linear_cross_entropy import LigerFusedLinearCrossEntropyFunction
+  File [35m"C:\Users\heyez\.cache\huggingface\hub\kernels--kernels-community--liger-kernels\snapshots\2f438996e49be98739e35ed96eb6553683490ee9\build\torch-cuda\fused_linear_cross_entropy.py"[0m, line [35m2[0m, in [35m<module>[0m
+    import triton
+[1;35mModuleNotFoundError[0m: [35mNo module named 'triton'[0m
+while importing kernel 'liger-kernels', variant 'torch-cuda' (kernels-community/liger-kernels, revision: 2f438996e49be98739e35ed96eb6553683490ee9)
+
+  0%|          | 0/3200 [00:02<?, ?it/s]

@@ -9,6 +9,7 @@ from transformers import AutoTokenizer, AutoModelForCausalLM, set_seed
 from peft import PeftModel
 from tqdm import tqdm
 import re
+from collections.abc import Mapping
 
 MODEL_MAP = {
             "qwen-0.5b-instruct": "Qwen/Qwen2.5-0.5B-Instruct",
@@ -62,11 +63,12 @@ class Generation:
             {"role": "user", "content": f"Input: {question}\nAnswer:"},
         ]
         t = self.tokenizer.apply_chat_template(
-            messages, add_generation_prompt=True, tokenize=True
+            messages, add_generation_prompt=True, tokenize=True, return_dict=False,
         )
         if isinstance(t, torch.Tensor):
             t = t.tolist()
-        if isinstance(t, dict):
+        
+        if isinstance(t, Mapping):
             t = t["input_ids"]
         # apply_chat_template may return a nested batch of size 1
         if len(t) > 0 and isinstance(t[0], list):
@@ -77,7 +79,18 @@ class Generation:
         return torch.tensor([self._prompt_ids(question, instruction)], device=self.device)
 
     def _batch_inputs(self, questions: list, instruction: str):
-        input_ids_list = [self._prompt_ids(q, instruction) for q in questions]
+        input_ids_list = []
+
+        for q in questions:
+            encoded = self._prompt_ids(q, instruction)
+
+            # Compatibility with newer Transformers versions
+            if isinstance(encoded, dict):
+                encoded = encoded["input_ids"]
+
+            input_ids_list.append(encoded)
+
+
         padded = self.tokenizer.pad(
             {"input_ids": input_ids_list},
             padding=True,

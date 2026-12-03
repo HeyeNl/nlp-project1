@@ -1,0 +1,11 @@
+experiment,model,fold,lora_r,lora_alpha,learning_rate,status,returncode,training_time_seconds,output_dir
+r4_a8_lr5e-05,Qwen/Qwen2.5-1.5B-Instruct,0,4,8,5e-05,failed,1,4.3003891999978805,d:\Assignments\nlp1-student\part3\lora-models\local_search\r4_a8_lr5e-05
+r4_a8_lr5e-05,Qwen/Qwen2.5-1.5B-Instruct,0,4,8,5e-05,failed,1,3.698673200000485,d:\Assignments\nlp1-student\part3\lora-models\local_search\r4_a8_lr5e-05
+r4_a8_lr5e-05,Qwen/Qwen2.5-1.5B-Instruct,0,4,8,5e-05,failed,1,7.729633799997828,d:\Assignments\nlp1-student\part3\lora-models\local_search\r4_a8_lr5e-05
+r4_a8_lr5e-05,qwen-1.5b-instruct,0,4,8,5e-05,failed,1,267.5663577000014,d:\Assignments\nlp1-student\part3\lora-models\local_search\r4_a8_lr5e-05
+r4_a8_lr5e-05,qwen-1.5b-instruct,0,4,8,5e-05,success,0,1072.6023318000007,d:\Assignments\nlp1-student\part3\lora-models\local_search\r4_a8_lr5e-05
+r4_a8_lr0.0002,qwen-1.5b-instruct,0,4,8,0.0002,success,0,1271.9493709999988,d:\Assignments\nlp1-student\part3\lora-models\local_search\r4_a8_lr0.0002
+r8_a16_lr5e-05,qwen-1.5b-instruct,0,8,16,5e-05,success,0,1250.3318967000014,d:\Assignments\nlp1-student\part3\lora-models\local_search\r8_a16_lr5e-05
+r8_a16_lr0.0002,qwen-1.5b-instruct,0,8,16,0.0002,success,0,1366.397967500001,d:\Assignments\nlp1-student\part3\lora-models\local_search\r8_a16_lr0.0002
+r16_a32_lr5e-05,qwen-1.5b-instruct,0,16,32,5e-05,success,0,1266.2829542,d:\Assignments\nlp1-student\part3\lora-models\local_search\r16_a32_lr5e-05
+r16_a32_lr0.0002,qwen-1.5b-instruct,0,16,32,0.0002,success,0,1276.3227617999983,d:\Assignments\nlp1-student\part3\lora-models\local_search\r16_a32_lr0.0002

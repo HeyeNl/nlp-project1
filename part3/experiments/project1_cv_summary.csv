@@ -1,0 +1,8 @@
+model,n_folds,accuracy_mean,accuracy_std,macro_f1_mean,macro_f1_std,source
+Character CNN,5,0.8934599999999999,0.004245939236494068,,,Saved fold accuracies
+MLP + BoW,5,0.8690200000000001,0.0020092287077384014,,,Saved fold accuracies
+Logistic + TF-IDF,5,0.8620599999999999,,,,Approx. from saved mean difference
+Logistic + BoW,5,0.8612599999999999,,,,Approx. from saved mean difference
+MLP + Indicator,5,0.8607800000000001,0.002622403477728009,,,Saved fold accuracies
+Logistic + Bigram,5,0.8591599999999999,,,,Approx. from saved mean difference
+Logistic + Indicator,5,0.85586,,,,Approx. from saved mean difference

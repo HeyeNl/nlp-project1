@@ -1,0 +1,6 @@
+{
+    "trainable_params": 2179072,
+    "trainable_pct": 0.1409587513492263,
+    "train_seconds": 1231.5004248999976,
+    "peak_gpu_memory_gb": 3.241368293762207
+}

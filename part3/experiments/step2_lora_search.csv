@@ -1,0 +1,7 @@
+experiment,model,fold,lora_r,lora_alpha,learning_rate
+r4_a8_lr5e-05,qwen-1.5b-instruct,0,4,8,5e-05
+r4_a8_lr0.0002,qwen-1.5b-instruct,0,4,8,0.0002
+r8_a16_lr5e-05,qwen-1.5b-instruct,0,8,16,5e-05
+r8_a16_lr0.0002,qwen-1.5b-instruct,0,8,16,0.0002
+r16_a32_lr5e-05,qwen-1.5b-instruct,0,16,32,5e-05
+r16_a32_lr0.0002,qwen-1.5b-instruct,0,16,32,0.0002
